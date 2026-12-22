@@ -4,6 +4,15 @@
 <body>
 <header><div><h1>SAVITAR<span>.</span></h1><p id="mode">Stockfish 19 · local analysis</p></div><button id="practiceLink" type="button" aria-pressed="false">Practice board</button></header>
 <p id="connection" role="status">Waiting for a completed game…</p>
+<details id="reviewAccount" class="review-account">
+  <summary>Chess.com review account</summary>
+  <form id="reviewAccountForm">
+    <label for="archiveUsername">Player username</label>
+    <div class="review-account-row"><input id="archiveUsername" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Your Chess.com username"><button type="submit">Save</button></div>
+    <p class="hint">Used to find completed games in public archives. A username in the game URL takes priority.</p>
+    <p id="accountStatus" role="status" class="hint"></p>
+  </form>
+</details>
 <section id="session" hidden>
   <div class="evaluation"><span id="score">—</span><span id="depth">Depth —</span></div>
   <div id="bar" role="img" aria-label="White and black advantage"><div id="whiteBar"></div></div>

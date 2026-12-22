@@ -1,0 +1,14 @@
+# Release checklist
+
+1. Verify the intended license and visibility. Do not publish original code or artwork until the developer has decided the terms.
+2. Run `npm ci --ignore-scripts`, `npm run setup`, and `npm run verify`. Test an independent practice game and a verified completed game on a clean Chrome profile, including username configuration.
+3. Review the privacy notice and ensure that the release notes and manifest/package versions agree.
+4. Commit the intended changes and push them to the private repository.
+5. Create a GitHub draft release targeting the exact commit with tag `v1.3.5` and title **Savitar Chess Engine v1.3.5**. Attach the source ZIP and copy the release notes from this repository.
+6. Publish the release only after testing it and confirming the intended audience. A private repository release remains restricted to authorized users.
+
+For repository branding, set the About description and topics and upload `docs/images/social-preview.png` under repository Settings > General > Social preview.
+
+The source ZIP excludes `node_modules`, generated engine files, backups and Git metadata. The setup downloads pinned third-party packages from npm. If distributing a self-contained extension containing Stockfish binaries later (including a Chrome Web Store ZIP), review GPL obligations and provide corresponding source for the exact engine build. Do not assume a source-download URL for a different version satisfies that requirement.
+
+A Chrome Web Store listing is a separate release process requiring the developer dashboard, a valid extension ZIP, store assets, privacy declarations, and review. The current GitHub source package is not that store ZIP.

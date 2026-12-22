@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.3.4" src="https://img.shields.io/badge/version-1.3.4-DCBB72?style=flat-square" />
+  <img alt="Version 1.3.5" src="https://img.shields.io/badge/version-1.3.5-DCBB72?style=flat-square" />
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
   <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
   <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
@@ -68,16 +68,19 @@ git clone https://github.com/Savigawd/Savitar-Chess-Engine.git
 cd Savitar-Chess-Engine
 ```
 
-The repository is currently private, so cloning requires authorized GitHub access. Alternatively, download and extract its source ZIP if you have access.
+Alternatively, download the versioned source ZIP from [Releases](https://github.com/Savigawd/Savitar-Chess-Engine/releases) when available and extract it to a permanent folder. Private repositories and releases require authorized access.
 
 ### 2. Restore dependencies
 
+On Windows, double-click `Setup-Savitar.cmd`. It installs the pinned dependencies and validates the extension files. Or use PowerShell:
+
 ```powershell
-npm ci
+npm ci --ignore-scripts
 npm run setup
+npm run verify
 ```
 
-On Windows, if PowerShell blocks the npm script, use `npm.cmd ci` and `npm.cmd run setup` instead.
+On Windows, if PowerShell blocks the npm script, use `npm.cmd ci --ignore-scripts`, `npm.cmd run setup` and `npm.cmd run verify` instead.
 
 The setup script restores pinned chess.js and Stockfish files into `extension/`. The large engine binaries and `node_modules/` are deliberately excluded from Git. Stockfish does not need a cloud API or a separately running chess engine.
 
@@ -99,7 +102,7 @@ The setup script restores pinned chess.js and Stockfish files into `extension/`.
 4. Choose a search depth or continuous analysis and explore the recommended variations.
 5. Click **Analyze game** in the Full game analysis section for a post-game summary. Select a move count or critical moment to jump to that position.
 
-If the game URL does not contain a player name, include the correct `username` query parameter. For example, add `?username=YOUR_CHESS_USERNAME` (or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). V1.3.4 retains the original developer's username as its fallback.
+If the game URL does not contain a player name, include the correct `username` query parameter. For example, add `?username=YOUR_CHESS_USERNAME` (or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). Or open **Chess.com review account** in the extension and save your own username. This setting stays on your device and can be cleared at any time.
 
 ### Practice independently
 
@@ -118,6 +121,8 @@ Run Ollama locally with a compatible text model installed, then select **Connect
 - Use Savitar for post-game study and independent practice, not assistance during ongoing games against other players.
 
 Savitar is an independent project and is not affiliated with Chess.com. The estimates for accuracy, Brilliant, Great and other move classifications are Savitar's own engine heuristics, not official Chess.com ratings. Archive availability, opening coverage and static threat recognition are not guaranteed for every position.
+
+See [Privacy notice](PRIVACY.md), [changelog](CHANGELOG.md), and [release checklist](docs/RELEASING.md).
 
 ## Project structure
 

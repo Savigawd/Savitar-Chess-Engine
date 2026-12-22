@@ -9,6 +9,11 @@ import { renderSummary } from './summary.js';
 const $ = id => document.getElementById(id);
 let practice = location.pathname.endsWith('/practice.html');
 let modeToken=0, practiceOrientation='white', reviewOrientation='auto';
+const usernameKey='savitar.archiveUsername';
+const cleanUsername=value=>{const name=String(value||'').trim().toLowerCase();return /^[a-z0-9_-]{1,64}$/.test(name)?name:'';};
+let archiveUsername='';
+try{archiveUsername=cleanUsername(localStorage.getItem(usernameKey));}catch{}
+
 const FULL = 'engine/stockfish-19-single.js';
 const LITE = 'engine/stockfish-19-lite-single.js';
 const glyph = {p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
@@ -253,7 +258,7 @@ async function target() {
   const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab?.url)return null;
   const url=new URL(tab.url);if(!['chess.com','www.chess.com'].includes(url.hostname))return null;
   const m=url.pathname.match(/^\/game\/(live|daily)\/(\d+)\/?$/);if(!m)return null;
-  const name=(url.searchParams.get('username')||'savigawdz').toLowerCase();if(!/^[a-z0-9_-]+$/.test(name))return null;
+  const name=cleanUsername(url.searchParams.get('username'))||archiveUsername;if(!name)return {needsUsername:true};
   return {key:name+'/'+m[1]+'/'+m[2],name,type:m[1],id:m[2],tabId:tab.id,move:url.searchParams.get('move')};
 }
 async function json(url){const response=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Chess.com API: '+response.status);return response.json();}
@@ -281,7 +286,7 @@ async function matchOrientation(t,token=modeToken){
 async function sync(){
   if(practice||busy)return;busy=true;const token=modeToken;let t;
   try{
-    t=await target();if(practice||modeToken!==token)return;if(!t){if(activeKey||baseFen)lock('Open a completed game to analyze.');activeKey='';failedKey='';return;}
+    t=await target();if(practice||modeToken!==token)return;if(t?.needsUsername){const message='Set a Chess.com username below to find completed games.';if(activeKey||baseFen)lock(message);else $('connection').textContent=message;if(!$('reviewAccount').open)$('reviewAccount').open=true;activeKey='';failedKey='';return;}if(!t){if(activeKey||baseFen)lock('Open a completed game to analyze.');else $('connection').textContent='Open a completed game to analyze.';activeKey='';failedKey='';return;}
     if(t.key===failedKey){if(baseFen||activeKey)lock('Game not verified as completed. Analysis disabled.');activeKey='';return;}
     if(t.key!==activeKey){lock('Verifying completed game in public archives…');activeKey='';const r=await archived(t);if(practice||modeToken!==token)return;const now=await target();if(practice||modeToken!==token||!now||now.key!==t.key)return;t=now;record=r;activeKey=t.key;lastUrlMove=null;if(orientationMode==='auto')setOrientation(r.defaultOrientation);if(reviewCache.has(activeKey))showReport(reviewCache.get(activeKey));}
     $('connection').textContent='Completed game verified · Following archived positions';const n=urlPly(t);if(n!==lastUrlMove||ply===-1){lastUrlMove=n;showPly(n);}await matchOrientation(t,token);
@@ -315,7 +320,7 @@ function switchMode(next){
   orientationMode=practice?practiceOrientation:reviewOrientation;
   boardOrientation=orientationMode==='black'?'black':'white';
   $('orientation').value=orientationMode;
-  for(const id of ['reviewBox','accuracyLabel','whiteAccuracy','blackAccuracy','autoOrientation','reviewControls'])$(id).hidden=practice;
+  for(const id of ['reviewBox','accuracyLabel','whiteAccuracy','blackAccuracy','autoOrientation','reviewControls','reviewAccount'])$(id).hidden=practice;
   for(const id of ['practiceControls','promotionLabel'])$(id).hidden=!practice;
   $('practiceLink').textContent=practice?'Back to review':'Practice board';
   $('practiceLink').setAttribute('aria-pressed',String(practice));
@@ -331,6 +336,17 @@ $('undo').onclick=()=>{if(!practice)return;game.undo();showPosition(game.fen(),g
 $('best').onclick=()=>{if(!practice||variantFen||!lines[1]||lines[1].fen!==game.fen())return;try{const m=uciMove(game,lines[1].pv[0]);showPosition(game.fen(),m);}catch{}};
 $('prev').onclick=()=>{if(!practice)showPly(ply-1);};$('next').onclick=()=>{if(!practice)showPly(ply+1);};
 $('follow').onclick=async()=>{if(practice)return;const token=modeToken,t=await target();if(!practice&&token===modeToken&&record&&t?.key===activeKey){lastUrlMove=urlPly(t);showPly(lastUrlMove);}};
+
+$('archiveUsername').value=archiveUsername;
+$('reviewAccountForm').onsubmit=event=>{
+  event.preventDefault();if(practice)return;
+  const value=$('archiveUsername').value.trim(),name=cleanUsername(value);
+  if(value&&!name){$('accountStatus').textContent='Enter a valid username (letters, numbers, underscores or hyphens).';return;}
+  archiveUsername=name;$('archiveUsername').value=name;
+  try{if(name)localStorage.setItem(usernameKey,name);else localStorage.removeItem(usernameKey);$('accountStatus').textContent=name?'Saved on this device.':'Saved username cleared.';}
+  catch{$('accountStatus').textContent='Updated for this side-panel session only.';}
+  modeToken++;busy=false;activeKey='';failedKey='';lastUrlMove=null;lock('Refreshing completed-game connection.');sync();
+};
 $('practiceLink').onclick=()=>switchMode(!practice);
 setInterval(()=>{if(!practice)sync();},500);
 // Immediately close review on navigation or tab switch. Practice is disconnected.
