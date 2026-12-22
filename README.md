@@ -1,47 +1,155 @@
-# Savitar Chess Engine
+<p align="center">
+  <img src="extension/icons/icon128.png" alt="Savitar icy knight emblem" width="112" height="112" />
+</p>
 
-![Savitar Chess](extension/icons/icon128.png)
+<h1 align="center">Savitar Chess Engine</h1>
 
-**Version 1.3.4** | Chrome extension for local chess study
+<p align="center"><strong>Study the position. Understand the move. Improve your game.</strong></p>
+<p align="center">
+  A local Stockfish-powered Chrome side panel for completed-game review and independent chess practice.
+</p>
 
-Savitar uses Stockfish 19 in a Chrome side panel for **completed-game review** and an independent practice board. It is not an official Chess.com product and does not assist with moves in ongoing human games.
+<p align="center">
+  <img alt="Version 1.3.4" src="https://img.shields.io/badge/version-1.3.4-DCBB72?style=flat-square" />
+  <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
+  <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
+  <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
+</p>
+
+<p align="center">
+  <a href="#installation">Installation</a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#usage">Usage</a> &nbsp;·&nbsp;
+  <a href="#connect-with-the-developer">Contact</a>
+</p>
+
+## Preview
+
+<table>
+  <tr>
+    <td align="center"><strong>Independent practice board</strong></td>
+    <td align="center"><strong>Post-game summary</strong></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/images/practice.png" alt="Savitar practice board with a Stockfish evaluation, opening name, last-move and best-move arrows" width="350" /></td>
+    <td align="center" valign="top"><img src="docs/images/post-game-summary.png" alt="Savitar completed-game report with White and Black accuracy estimates, move counts and critical moments" width="350" /></td>
+  </tr>
+</table>
+
+*Screenshots captured from V1.3.4 with demonstration positions. Practice evaluation uses Stockfish depth 18; the sample summary uses real depth-12 calculations from an example PGN, not player account data.*
 
 ## Features
 
-- Stockfish evaluation, multiple variations and best-move arrows
-- Interactive practice board and completed-game navigation
-- Full-game review, estimated accuracy, move-quality counts and critical moments
-- Opening recognition, threat detection and move animations
-- Optional explanations using a locally running Ollama model
+| Feature | What it does |
+| --- | --- |
+| **Stockfish 19 analysis** | Local full-strength evaluation, continuous or fixed-depth search, and multiple clickable variations. |
+| **Visual board analysis** | Evaluation bar, previous-move highlights, best-move arrows, movement animations and board orientation controls. |
+| **Completed-game review** | Navigate verified archived Chess.com games and inspect the position after each half-move. |
+| **Post-game summary** | Accuracy estimates for both sides, Book and move-quality counts, clickable critical moments and best alternatives. |
+| **Opening recognition** | Identify familiar opening lines using the built-in and extended opening database. |
+| **Threat detection** | Highlight potential static tactical patterns, including hanging pieces, pins and forks. |
+| **Savitar coach** | Engine-based observations and optional explanations from a local Ollama model. |
+| **Independent practice** | Play either side, undo moves, explore variations and replay an engine-recommended move without leaving the side panel. |
 
-## Installation from source (Windows)
+## Installation
 
-Prerequisites: Chrome, Git, Node.js and npm.
+### Requirements
 
-1. Clone or download this repository and open PowerShell in the folder.
-2. Run:
+- Google Chrome with extension side-panel support
+- Node.js and npm
+- Git (or a downloaded repository ZIP)
 
-   ```powershell
-   npm ci
-   npm run setup
-   ```
+### 1. Get the source code
 
-3. Open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**.
-4. Select the repository's **extension** folder (not its engine folder).
-5. Open the Savitar side panel. Choose **Practice board**, or open a completed Chess.com game.
+Open PowerShell and run:
 
-The setup restores pinned engine and chess rules dependencies locally. Large generated files are intentionally excluded from Git.
+```powershell
+git clone https://github.com/Savigawd/Savitar-Chess-Engine.git
+cd Savitar-Chess-Engine
+```
 
-### Current limitations
+The repository is currently private, so cloning requires authorized GitHub access. Alternatively, download and extract its source ZIP if you have access.
 
-- Completed games must be present in the public Chess.com player archives. If the URL does not include a player name, add the correct `username` query parameter (e.g. `?username=YOUR_CHESS_USERNAME` or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). The existing V1.3.4 fallback remains the original developer's Chess.com username.
-- Accuracy and move categories are independent engine estimates, not official Chess.com ratings.
-- Ollama support is optional, local, and requires permission to reach localhost. No external AI key is required.
+### 2. Restore dependencies
+
+```powershell
+npm ci
+npm run setup
+```
+
+On Windows, if PowerShell blocks the npm script, use `npm.cmd ci` and `npm.cmd run setup` instead.
+
+The setup script restores pinned chess.js and Stockfish files into `extension/`. The large engine binaries and `node_modules/` are deliberately excluded from Git. Stockfish does not need a cloud API or a separately running chess engine.
+
+### 3. Load Savitar into Chrome
+
+1. Visit `chrome://extensions`.
+2. Enable **Developer mode**.
+3. Select **Load unpacked**.
+4. Select the **extension** folder in the cloned repository — not the root folder or the engine folder.
+5. Pin Savitar to the toolbar if desired, then click its icon to open the side panel.
+
+## Usage
+
+### Review a completed game
+
+1. Open a completed Chess.com game available in the public player archives.
+2. Open the Savitar side panel. It verifies that the game is completed before displaying review analysis.
+3. Use Previous, Next, Follow game or the move list on Chess.com to navigate archived positions.
+4. Choose a search depth or continuous analysis and explore the recommended variations.
+5. Click **Analyze game** in the Full game analysis section for a post-game summary. Select a move count or critical moment to jump to that position.
+
+If the game URL does not contain a player name, include the correct `username` query parameter. For example, add `?username=YOUR_CHESS_USERNAME` (or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). V1.3.4 retains the original developer's username as its fallback.
+
+### Practice independently
+
+Click **Practice board** in the side-panel header. Move pieces on the local board, inspect Stockfish variations, undo moves or start a new practice game. **Back to review** returns to the game-review screen.
+
+### Optional local AI coach
+
+Run Ollama locally with a compatible text model installed, then select **Connect local Ollama** and grant the requested localhost permission. Choose a model and request an explanation. The engine coach works without Ollama; local AI explanations are optional and should be checked against the board and engine.
+
+## Privacy and fair play
+
+- Stockfish analysis runs inside the extension on your computer.
+- Review mode uses public Chess.com archive data and reads the board orientation on the website.
+- Practice moves stay on the independent board and are not sent to Chess.com.
+- Ollama connections are optional and local.
+- Use Savitar for post-game study and independent practice, not assistance during ongoing games against other players.
+
+Savitar is an independent project and is not affiliated with Chess.com. The estimates for accuracy, Brilliant, Great and other move classifications are Savitar's own engine heuristics, not official Chess.com ratings. Archive availability, opening coverage and static threat recognition are not guaranteed for every position.
+
+## Project structure
+
+```text
+Savitar-Chess-Engine/
+├── docs/images/       Example screenshots
+├── extension/         Chrome extension (Manifest V3)
+│   ├── icons/         Savitar brand icon
+│   ├── openings-data/ Opening database
+│   └── pieces/        Original chess-piece artwork
+├── licenses/          Third-party license texts
+├── scripts/setup.mjs  Local dependency restoration
+├── package.json
+└── README.md
+```
 
 ## Third-party credits
 
-- [Stockfish.js](https://github.com/nmrugg/stockfish.js) (npm `stockfish@19.0.2`), GPL-3.0 engine; upstream license in `licenses/Stockfish-GPL-3.0.txt`.
-- [chess.js](https://github.com/jhlywa/chess.js) (npm `chess.js@1.4.0`), BSD-2-Clause; license in `licenses/chess.js-BSD-2-Clause.txt`.
-- [Lichess chess openings](https://github.com/lichess-org/chess-openings), CC0 dataset, version recorded in `extension/openings-data/index.json`.
+| Component | Version / license |
+| --- | --- |
+| [Stockfish.js](https://github.com/nmrugg/stockfish.js) | npm `stockfish@19.0.2` · GPL-3.0 engine · [License](licenses/Stockfish-GPL-3.0.txt) |
+| [chess.js](https://github.com/jhlywa/chess.js) | npm `chess.js@1.4.0` · BSD-2-Clause · [License](licenses/chess.js-BSD-2-Clause.txt) |
+| [Lichess chess openings](https://github.com/lichess-org/chess-openings) | CC0 dataset · [Dataset metadata](extension/openings-data/index.json) |
 
-This repository contains Savitar's source and artwork, not a separately licensed compiled Stockfish distribution. Third-party components keep their own licenses. The developer has not yet chosen a license for Savitar's original code and artwork; review that choice before making the repository public or distributing a packaged extension.
+Third-party components retain their own licenses. No license for Savitar's original code and artwork has been selected yet. Review licensing before public distribution, especially if packaging Stockfish binaries.
+
+## Connect with the developer
+
+<p align="center">
+  <a href="https://discord.com/users/271775674690174976"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
+  <a href="https://www.instagram.com/Savigawd/"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
+  <a href="https://github.com/Savigawd"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
+</p>
+
+<p align="center"><strong>SAVITAR</strong> · Built for chess study.</p>
