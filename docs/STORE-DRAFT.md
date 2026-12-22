@@ -23,7 +23,7 @@ Chess study through completed-game analysis and independent local practice.
 The extension stores the review username in local extension storage and processes public game archives locally. Review the actual data and privacy declarations against the current Chrome Web Store requirements before submission. See [Privacy notice](../PRIVACY.md).
 
 ## Outstanding submission tasks
-- Confirm original code and artwork licenses, and provide corresponding source for any redistributed engine binary.
+- Review the GPL-3.0-only software license and separate branding terms, and provide corresponding source for any redistributed engine binary.
 - Test the exact self-contained ZIP on a fresh Chrome profile without relying on npm at runtime.
 - Register a Chrome Web Store developer account and complete its required listing and privacy fields.
 - Capture store-appropriate screenshots and promotional assets, then submit for review.

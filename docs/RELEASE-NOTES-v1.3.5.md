@@ -1,6 +1,6 @@
 # Savitar Chess Engine v1.3.5
 
-First packaged release candidate for local chess study.
+First public source release for local chess study.
 
 ## Highlights
 
@@ -20,4 +20,4 @@ First packaged release candidate for local chess study.
 4. Open `chrome://extensions`, enable Developer mode and select **Load unpacked**.
 5. Choose the extracted **extension** folder. Open the side panel.
 
-The asset is a source package, not a Chrome Web Store installer; Stockfish and chess.js are restored by setup. The repository must remain private until the original code/artwork license decision is finalized. Review is limited to verified completed games; accuracy and classification are independent estimates.
+The asset is a source package, not a Chrome Web Store installer; Stockfish and chess.js are restored by setup. Savitar software source is GPL-3.0-only; original project branding is covered by the separate terms in BRANDING.md. Third-party licenses are included. Review is limited to verified completed games; accuracy and classification are independent estimates.

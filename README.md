@@ -14,6 +14,7 @@
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
   <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
   <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-DCBB72?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -147,7 +148,7 @@ Savitar-Chess-Engine/
 | [chess.js](https://github.com/jhlywa/chess.js) | npm `chess.js@1.4.0` · BSD-2-Clause · [License](licenses/chess.js-BSD-2-Clause.txt) |
 | [Lichess chess openings](https://github.com/lichess-org/chess-openings) | CC0 dataset · [Dataset metadata](extension/openings-data/index.json) |
 
-Third-party components retain their own licenses. No license for Savitar's original code and artwork has been selected yet. Review licensing before public distribution, especially if packaging Stockfish binaries.
+Savitar's original code and original chess-piece SVGs are licensed under [GPL-3.0-only](LICENSE). The Savitar logo, icons and promotional artwork have [separate branding terms](BRANDING.md). Third-party components retain their own licenses. This source release restores Stockfish from its pinned npm package; a future self-contained binary distribution must provide the corresponding source for the exact engine build.
 
 ## Connect with the developer
 
