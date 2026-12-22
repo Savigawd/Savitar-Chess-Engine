@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Savitar Chess Engine</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+<header><div><h1>SAVITAR<span>.</span></h1><p id="mode">Stockfish 19 · local analysis</p></div><button id="practiceLink" type="button" aria-pressed="false">Practice board</button></header>
+<p id="connection" role="status">Waiting for a completed game…</p>
+<section id="session" hidden>
+  <div class="evaluation"><span id="score">—</span><span id="depth">Depth —</span></div>
+  <div id="bar" role="img" aria-label="White and black advantage"><div id="whiteBar"></div></div>
+  <div class="barlabels"><span>White <strong id="whiteAccuracy">—</strong></span><span>Black <strong id="blackAccuracy">—</strong></span></div>
+  <div id="accuracyLabel">Accuracy estimates · run full-game analysis</div>
+  <div id="opening" class="opening">Opening: not yet recognized</div>
+  <div id="board" aria-label="Chess position"></div>
+  <div id="positionLabel"></div>
+  <div class="orientation-controls"><label>Board orientation<select id="orientation"><option id="autoOrientation" value="auto">Match Chess.com</option><option value="white">White at bottom</option><option value="black">Black at bottom</option></select></label><button id="flip" type="button">Flip board</button></div>
+  <div id="orientationStatus" role="status"></div>
+  <div class="overlay-settings"><label><input id="bestArrowToggle" type="checkbox" checked> Best arrow</label><label><input id="threatToggle" type="checkbox" checked> Threats</label><label><input id="animationToggle" type="checkbox" checked> Animate</label></div>
+  <div class="controls" id="reviewControls"><button id="prev">← Previous</button><button id="next">Next →</button><button id="follow">Follow game</button></div>
+  <div class="controls" id="practiceControls" hidden><button id="undo">Undo</button><button id="reset">New game</button><button id="best">Play best move</button></div>
+  <label id="promotionLabel" hidden>Promotion <select id="promotion"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select></label>
+  <button id="back" hidden>← Back to game position</button>
+  <div class="settings"><label>Variations<select id="multipv"><option>1</option><option selected>3</option><option>5</option></select></label><label>Search<select id="search"><option value="infinite">Continuous</option><option value="18">Depth 18</option><option value="22">Depth 22</option><option value="25">Depth 25</option></select></label></div>
+  <div class="controls"><button id="start" class="primary">Analyze</button><button id="stop">Stop</button></div>
+  <p id="activity" role="status"></p>
+  <div class="grade"><div id="grade">Move classification —</div><div id="bestWas" hidden></div></div>
+  <section id="reviewBox" class="feature"><h2>Full game analysis</h2><div class="review-controls"><label>Review depth<select id="reviewDepth"><option value="12">Fast · 12</option><option value="14" selected>Balanced · 14</option><option value="16">Deep · 16</option></select></label><button id="reviewStart" class="primary">Analyze game</button><button id="reviewStop" disabled>Cancel</button></div><progress id="reviewProgress" value="0" max="1" hidden></progress><div id="reviewStatus" role="status">Optional analysis of every position.</div><div id="reviewReport"></div><div class="controls"><button id="worstWhite" disabled>White's worst move</button><button id="worstBlack" disabled>Black's worst move</button></div></section>
+  <h2>Best variations</h2><div id="lines"></div>
+  <section class="feature"><h2>Potential threats</h2><div id="threats" class="observations"></div><p class="hint">Static tactical patterns; confirm them with the engine.</p></section>
+  <section class="feature"><h2>Savitar coach</h2><div id="coachSummary" class="coach-text"></div><div class="controls"><button id="loadModels">Connect local Ollama</button></div><label id="modelLabel" hidden>Local model<select id="coachModel"></select></label><button id="askCoach" hidden>Explain with local AI</button><div id="aiStatus" role="status" class="hint"></div><div id="aiAnswer" class="coach-text" hidden></div></section>
+  <details><summary>Position information</summary><div id="fen"></div><p>Scores are from White's perspective. Classification is an estimate based on engine loss, not an official Chess.com rating.</p></details>
+</section>
+<footer>Independent local analysis • Not affiliated with Chess.com<section class="developer-contact" aria-label="Connect with the developer">
+  <h2>Connect with the developer</h2>
+  <div class="developer-links">
+    <a class="developer-link" href="https://discord.com/users/271775674690174976" target="_blank" rel="noopener noreferrer"><span class="developer-platform">Discord</span><span class="developer-action" aria-hidden="true">&#8599;</span></a>
+    <a class="developer-link" href="https://www.instagram.com/Savigawd/" target="_blank" rel="noopener noreferrer"><span class="developer-platform">Instagram</span><span class="developer-action" aria-hidden="true">&#8599;</span></a>
+    <a class="developer-link" href="https://github.com/Savigawd" target="_blank" rel="noopener noreferrer"><span class="developer-platform">GitHub</span><span class="developer-action" aria-hidden="true">&#8599;</span></a>
+  </div>
+</section>
+</footer>
+<script type="module" src="panel.js"></script>
+</body></html>

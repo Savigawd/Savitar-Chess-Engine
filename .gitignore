@@ -1,0 +1,13 @@
+# Locally restored dependencies and compiled engine
+node_modules/
+extension/engine/
+extension/chess.js
+
+# Local secrets and backups
+.env
+.env.*
+*.log
+*.zip
+*-backup-*/
+.DS_Store
+Thumbs.db
