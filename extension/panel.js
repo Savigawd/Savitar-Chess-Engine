@@ -127,6 +127,14 @@ function renderBoard(fen,animate=false) {
   $('positionLabel').textContent=(variantFen?'Variation · ':'')+(board.turn()==='w'?'White':'Black')+' to move'+(practice?'':' · Ply '+ply+' / '+(record.positions.length-1));
   $('back').hidden=!variantFen;
 }
+// Manual jumps reveal the board; passive archive updates never scroll the panel.
+function revealBoard(focus=false) {
+  const board=$('board');
+  if(board.closest('[hidden]'))return;
+  if(focus)board.focus({preventScroll:true});
+  const rect=board.getBoundingClientRect();
+  if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});
+}
 function renderLines() {
   const root=$('lines'); root.replaceChildren();
   for(const entry of Object.values(lines).sort((a,b)=>a.rank-b.rank)) {
@@ -136,7 +144,7 @@ function renderLines() {
     for(const uci of entry.pv.slice(0,18)) {
       const num=b.fen().split(' ')[5], side=b.turn(); let move; try{move=uciMove(b,uci);}catch{break;}
       const fen=b.fen(), button=document.createElement('button'); button.textContent=(side==='w'?num+'. ':!moves.children.length?num+'... ':'')+move.san;
-      button.onclick=()=>{ const animate=(variantFen||baseFen)===move.before;clearAi();variantFen=fen; variantLast=move; selected=null; renderBoard(fen,animate); requestAnalysis(fen); classify(move); }; moves.append(button);
+      button.onclick=()=>{ const animate=(variantFen||baseFen)===move.before;clearAi();variantFen=fen; variantLast=move; selected=null; renderBoard(fen,animate); requestAnalysis(fen); classify(move); revealBoard(true); }; moves.append(button);
     }
     line.append(moves);root.append(line);
   }
@@ -209,10 +217,10 @@ function classify(last) {
 function showPosition(fen, last) {
   const animate=(variantFen||baseFen)===last?.before;clearAi();baseFen=fen;baseLast=last||null;variantFen=null;variantLast=null;selected=null;$('session').hidden=false;renderBoard(fen,animate);requestAnalysis(fen);classify(last);
 }
-function showPly(value) {
-  if(!record)return;value=Math.max(0,Math.min(record.positions.length-1,value));if(value===ply&&baseFen&&!variantFen)return;ply=value;
+function showPly(value,reveal=false) {
+  if(!record)return;value=Math.max(0,Math.min(record.positions.length-1,value));if(value===ply&&baseFen&&!variantFen){if(reveal)revealBoard();return;}ply=value;
   $('prev').disabled=ply===0;$('next').disabled=ply===record.positions.length-1;
-  showPosition(record.positions[ply],record.moves[ply-1]);
+  showPosition(record.positions[ply],record.moves[ply-1]);if(reveal)revealBoard();
 }
 function cancelReview(){if(reviewRunner){const runner=reviewRunner;reviewRunner=null;runner.cancel();} $('reviewStart').disabled=false;$('reviewStop').disabled=true;}
 function resetReview(){activeReport=null;$('whiteAccuracy').textContent='—';$('blackAccuracy').textContent='—';$('accuracyLabel').textContent='Accuracy estimates · run full-game analysis';$('reviewProgress').hidden=true;$('reviewProgress').value=0;$('reviewStatus').textContent='Optional analysis of every position.';$('reviewReport').replaceChildren();$('worstWhite').disabled=true;$('worstBlack').disabled=true;}
@@ -222,7 +230,7 @@ function showReport(report){
   $('accuracyLabel').textContent='Estimated accuracy · depth '+report.depth+' · book moves excluded';
   $('reviewProgress').value=1;$('reviewProgress').max=1;$('reviewProgress').hidden=false;
   $('reviewStatus').textContent='Review complete: '+report.entries.length+' moves analyzed.';
-  renderSummary($('reviewReport'),report,record?.meta,showPly);
+  renderSummary($('reviewReport'),report,record?.meta,value=>showPly(value,true));
   $('worstWhite').disabled=!t.w.worst||t.w.worst.cpLoss===0;$('worstBlack').disabled=!t.b.worst||t.b.worst.cpLoss===0;
 }
 async function runReview(){
@@ -256,10 +264,14 @@ function lock(message) {
 }
 async function target() {
   const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab?.url)return null;
-  const url=new URL(tab.url);if(!['chess.com','www.chess.com'].includes(url.hostname))return null;
-  const m=url.pathname.match(/^\/game\/(live|daily)\/(\d+)\/?$/);if(!m)return null;
+  const url=new URL(tab.url);if(url.protocol!=='https:'||!['chess.com','www.chess.com'].includes(url.hostname))return null;
+  // Game Review and Analysis use a different URL from the normal game page.
+  const path=url.pathname.replace(/\/$/,'');
+  const normal=path.match(/^\/game\/(live|daily)\/(\d+)$/);
+  const analysis=path.match(/^\/analysis\/game\/(live|daily)\/(\d+)(?:\/review)?$/);
+  const m=normal||analysis;if(!m)return null;
   const name=cleanUsername(url.searchParams.get('username'))||archiveUsername;if(!name)return {needsUsername:true};
-  return {key:name+'/'+m[1]+'/'+m[2],name,type:m[1],id:m[2],tabId:tab.id,move:url.searchParams.get('move')};
+  return {key:name+'/'+m[1]+'/'+m[2],name,type:m[1],id:m[2],tabId:tab.id,move:url.searchParams.get('move'),path,zeroBased:!!analysis};
 }
 async function json(url){const response=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Chess.com API: '+response.status);return response.json();}
 async function archived(t){
@@ -274,11 +286,17 @@ async function archived(t){
     const r={moves,positions,meta,defaultOrientation:g.black?.username?.toLowerCase()===t.name?'black':'white'};cache.set(t.key,r);return r;
   }throw Error('Game is not in the recent completed archives.');
 }
-function urlPly(t){return t.move!==null&&/^\d+$/.test(t.move)?Number(t.move):record.positions.length-1;}
+function urlPly(t){
+  // Review move=0 means the first played half-move; move=-1 is the start.
+  if(t.move!==null&&/^(?:-1|\d+)$/.test(t.move)){
+    const n=Number(t.move);return Math.max(0,Math.min(record.positions.length-1,n+(t.zeroBased?1:0)));
+  }
+  return record.positions.length-1;
+}
 function setOrientation(value){if(!['white','black'].includes(value)||value===boardOrientation)return;boardOrientation=value;if(baseFen)renderBoard(variantFen||baseFen);}
 async function matchOrientation(t,token=modeToken){
   if(practice||token!==modeToken||orientationMode!=='auto'||!record||t.key!==activeKey)return;
-  let value=null;try{const [injection]=await chrome.scripting.executeScript({target:{tabId:t.tabId},func:readBoardOrientation,args:['/game/'+t.type+'/'+t.id]});value=injection?.result;}catch{}
+  let value=null;try{const [injection]=await chrome.scripting.executeScript({target:{tabId:t.tabId},func:readBoardOrientation,args:[t.path]});value=injection?.result;}catch{}
   if(practice||token!==modeToken||orientationMode!=='auto'||t.key!==activeKey||!record)return;
   const known=['white','black'].includes(value);if(known)setOrientation(value);
   $('orientationStatus').textContent=known?'Matched to Chess.com':'Auto orientation unavailable; use Flip board';
@@ -289,7 +307,7 @@ async function sync(){
     t=await target();if(practice||modeToken!==token)return;if(t?.needsUsername){const message='Set a Chess.com username below to find completed games.';if(activeKey||baseFen)lock(message);else $('connection').textContent=message;if(!$('reviewAccount').open)$('reviewAccount').open=true;activeKey='';failedKey='';return;}if(!t){if(activeKey||baseFen)lock('Open a completed game to analyze.');else $('connection').textContent='Open a completed game to analyze.';activeKey='';failedKey='';return;}
     if(t.key===failedKey){if(baseFen||activeKey)lock('Game not verified as completed. Analysis disabled.');activeKey='';return;}
     if(t.key!==activeKey){lock('Verifying completed game in public archives…');activeKey='';const r=await archived(t);if(practice||modeToken!==token)return;const now=await target();if(practice||modeToken!==token||!now||now.key!==t.key)return;t=now;record=r;activeKey=t.key;lastUrlMove=null;if(orientationMode==='auto')setOrientation(r.defaultOrientation);if(reviewCache.has(activeKey))showReport(reviewCache.get(activeKey));}
-    $('connection').textContent='Completed game verified · Following archived positions';const n=urlPly(t);if(n!==lastUrlMove||ply===-1){lastUrlMove=n;showPly(n);}await matchOrientation(t,token);
+    $('connection').textContent='Completed game · verified';const n=urlPly(t);if(n!==lastUrlMove||ply===-1){lastUrlMove=n;showPly(n);}await matchOrientation(t,token);
   }catch(e){if(!practice&&modeToken===token){failedKey=t?.key||'';activeKey='';lock(e.message+' Analysis disabled.');}}finally{if(modeToken===token)busy=false;}
 }
 function playSquare(square){if(game.isGameOver())return;const piece=game.get(square);
@@ -298,13 +316,13 @@ function playSquare(square){if(game.isGameOver())return;const piece=game.get(squ
 }
 $('start').onclick=()=>{if(baseFen)requestAnalysis(variantFen||baseFen);};$('stop').onclick=()=>{terminateEngine();$('activity').textContent='Stopped';};
 $('multipv').onchange=$('search').onchange=()=>{if(baseFen)requestAnalysis(variantFen||baseFen);};
-$('back').onclick=()=>{if(baseFen){clearAi();variantFen=null;variantLast=null;renderBoard(baseFen);requestAnalysis(baseFen);classify(baseLast);}};
+$('back').onclick=()=>{if(baseFen){clearAi();variantFen=null;variantLast=null;renderBoard(baseFen);requestAnalysis(baseFen);classify(baseLast);revealBoard();}};
 $('bestArrowToggle').onchange=drawBestMove;
 $('threatToggle').onchange=()=>{const fen=variantFen||baseFen;if(fen)updateThreats(fen);};
 $('reviewStart').onclick=runReview;
 $('reviewStop').onclick=()=>{cancelReview();resetReview();$('reviewStatus').textContent='Review cancelled.';};
-$('worstWhite').onclick=()=>{if(activeReport?.totals.w.worst)showPly(activeReport.totals.w.worst.ply);};
-$('worstBlack').onclick=()=>{if(activeReport?.totals.b.worst)showPly(activeReport.totals.b.worst.ply);};
+$('worstWhite').onclick=()=>{if(activeReport?.totals.w.worst)showPly(activeReport.totals.w.worst.ply,true);};
+$('worstBlack').onclick=()=>{if(activeReport?.totals.b.worst)showPly(activeReport.totals.b.worst.ply,true);};
 $('loadModels').onclick=connectCoach;$('askCoach').onclick=askCoach;
 $('orientation').value=orientationMode;
 $('orientation').onchange=()=>{orientationMode=$('orientation').value;if(orientationMode==='auto')sync();else{setOrientation(orientationMode);$('orientationStatus').textContent='Manual orientation';}};
@@ -322,20 +340,20 @@ function switchMode(next){
   $('orientation').value=orientationMode;
   for(const id of ['reviewBox','accuracyLabel','whiteAccuracy','blackAccuracy','autoOrientation','reviewControls','reviewAccount'])$(id).hidden=practice;
   for(const id of ['practiceControls','promotionLabel'])$(id).hidden=!practice;
-  $('practiceLink').textContent=practice?'Back to review':'Practice board';
+  $('practiceLinkText').textContent=practice?'Back to review':'Practice board';
   $('practiceLink').setAttribute('aria-pressed',String(practice));
   $('mode').textContent=practice?'Independent offline practice \u00b7 Stockfish 19':'Stockfish 19 \u00b7 local analysis';
   $('orientationStatus').textContent=practice||orientationMode!=='auto'?'Manual orientation':'Waiting to match Chess.com';
   if(practice){
-    $('connection').textContent='Local practice board \u00b7 moves never sent to a website';
+    $('connection').textContent='Local practice · offline';
     showPosition(game.fen(),game.history({verbose:true}).at(-1));
   }else sync();
 }
 $('reset').onclick=()=>{if(!practice)return;game.reset();showPosition(game.fen(),null);};
 $('undo').onclick=()=>{if(!practice)return;game.undo();showPosition(game.fen(),game.history({verbose:true}).at(-1));};
 $('best').onclick=()=>{if(!practice||variantFen||!lines[1]||lines[1].fen!==game.fen())return;try{const m=uciMove(game,lines[1].pv[0]);showPosition(game.fen(),m);}catch{}};
-$('prev').onclick=()=>{if(!practice)showPly(ply-1);};$('next').onclick=()=>{if(!practice)showPly(ply+1);};
-$('follow').onclick=async()=>{if(practice)return;const token=modeToken,t=await target();if(!practice&&token===modeToken&&record&&t?.key===activeKey){lastUrlMove=urlPly(t);showPly(lastUrlMove);}};
+$('prev').onclick=()=>{if(!practice)showPly(ply-1,true);};$('next').onclick=()=>{if(!practice)showPly(ply+1,true);};
+$('follow').onclick=async()=>{if(practice)return;const token=modeToken,t=await target();if(!practice&&token===modeToken&&record&&t?.key===activeKey){lastUrlMove=urlPly(t);showPly(lastUrlMove,true);}};
 
 $('archiveUsername').value=archiveUsername;
 $('reviewAccountForm').onsubmit=event=>{
@@ -347,7 +365,7 @@ $('reviewAccountForm').onsubmit=event=>{
   catch{$('accountStatus').textContent='Updated for this side-panel session only.';}
   modeToken++;busy=false;activeKey='';failedKey='';lastUrlMove=null;lock('Refreshing completed-game connection.');sync();
 };
-$('practiceLink').onclick=()=>switchMode(!practice);
+$('practiceLink').onclick=()=>{switchMode(!practice);if(practice)revealBoard();};
 setInterval(()=>{if(!practice)sync();},500);
 // Immediately close review on navigation or tab switch. Practice is disconnected.
 chrome.tabs.onActivated.addListener(()=>{if(practice)return;if(baseFen){lock('Changing tabs.');activeKey='';}sync();});

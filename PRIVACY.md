@@ -1,8 +1,10 @@
 # Savitar Chess Engine - Privacy notice
 
-Applies to version 1.3.5 and the current source repository.
+Applies to version 1.3.8 and the current source repository.
 
 ## Data used
+
+- **Appearance:** The selected light or dark theme is stored locally in the extension. No theme information is sent to a server.
 
 - **Review account:** The username you enter is stored locally in extension storage on your device (localStorage). You can clear it by saving an empty username, or by removing the extension. A username in a completed-game URL takes priority.
 - **Active tab:** Review mode checks the active tab URL for supported Chess.com game pages. It uses the game ID, optional username and move parameter to locate and follow a completed game. It reads board-orientation information on a verified game page.

@@ -10,7 +10,7 @@ const lock = readJson('package-lock.json');
 if (manifest.manifest_version !== 3 || manifest.version !== pkg.version || lock.version !== pkg.version || lock.packages[''].version !== pkg.version)
   throw new Error('Version or manifest mismatch');
 const paths = [
-  'chess.js', 'panel.js', 'panel.css', 'panel.html', 'practice.html',
+  'chess.js', 'panel.js', 'theme.js', 'panel.css', 'panel.html', 'practice.html',
   'coach.js', 'opening-book.js', 'orientation.js', 'review.js', 'summary.js', 'tactics.js',
   manifest.background.service_worker, manifest.side_panel.default_path,
   ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon),

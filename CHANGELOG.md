@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.8 - Themes and branding
+
+- Added a persistent sun/moon theme switch in both the review and independent practice views.
+- Added the existing Savitar icy-knight emblem beside the compact title.
+- Added dark purple surfaces and color-coded accessible actions while retaining the light theme.
+
+## 1.3.7 - Game Review compatibility
+
+- Recognizes completed Chess.com Game Review and Analysis routes, in addition to standard completed-game routes.
+- Maps review move indices to archived half-moves and uses the actual page path for orientation.
+- Keeps public-archive verification mandatory before analysis.
+
+## 1.3.6 - Board-first redesign
+
+- Compact header, light purple interface, 13px minimum text, icon-led controls and expandable settings.
+- Manual move navigation, variations and critical-moment links reveal the board automatically.
+- Preserves engine evaluation, accuracy, tactics, coach and independent practice.
+
 ## 1.3.5 - Public source release
 
 - Added a configurable Chess.com review username stored locally.

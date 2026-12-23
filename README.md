@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.3.5" src="https://img.shields.io/badge/version-1.3.5-DCBB72?style=flat-square" />
+  <img alt="Version 1.3.8" src="https://img.shields.io/badge/version-1.3.8-7C3AED?style=flat-square" />
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
   <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
   <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
@@ -28,22 +28,23 @@
 
 <table>
   <tr>
-    <td align="center"><strong>Independent practice board</strong></td>
-    <td align="center"><strong>Post-game summary</strong></td>
+    <td align="center"><strong>Light mode</strong></td>
+    <td align="center"><strong>Dark mode</strong></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="docs/images/practice.png" alt="Savitar practice board with a Stockfish evaluation, opening name, last-move and best-move arrows" width="350" /></td>
-    <td align="center" valign="top"><img src="docs/images/post-game-summary.png" alt="Savitar completed-game report with White and Black accuracy estimates, move counts and critical moments" width="350" /></td>
+    <td align="center" valign="top"><img src="docs/images/practice-light.png" alt="Savitar 1.3.8 light mode, starting from the King's Pawn opening" width="350" /></td>
+    <td align="center" valign="top"><img src="docs/images/practice-dark.png" alt="Savitar 1.3.8 dark mode, starting from the King's Pawn opening" width="350" /></td>
   </tr>
 </table>
 
-*Screenshots captured from V1.3.4 with demonstration positions. Practice evaluation uses Stockfish depth 18; the sample summary uses real depth-12 calculations from an example PGN, not player account data.*
+*Screenshots from the independent practice board with the real local Stockfish engine. Evaluation may vary as the engine searches. Switch themes using the sun/moon button next to Practice board; your preference is remembered.*
 
 ## Features
 
 | Feature | What it does |
 | --- | --- |
 | **Stockfish 19 analysis** | Local full-strength evaluation, continuous or fixed-depth search, and multiple clickable variations. |
+| **Light and dark themes** | Switch instantly between a light interface and a dark purple interface; the selection is saved locally. |
 | **Visual board analysis** | Evaluation bar, previous-move highlights, best-move arrows, movement animations and board orientation controls. |
 | **Completed-game review** | Navigate verified archived Chess.com games and inspect the position after each half-move. |
 | **Post-game summary** | Accuracy estimates for both sides, Book and move-quality counts, clickable critical moments and best alternatives. |
@@ -97,10 +98,10 @@ The setup script restores pinned chess.js and Stockfish files into `extension/`.
 
 ### Review a completed game
 
-1. Open a completed Chess.com game available in the public player archives.
+1. Open a completed Chess.com game or its Game Review page, available in the public player archives.
 2. Open the Savitar side panel. It verifies that the game is completed before displaying review analysis.
 3. Use Previous, Next, Follow game or the move list on Chess.com to navigate archived positions.
-4. Choose a search depth or continuous analysis and explore the recommended variations.
+4. Expand **Board & engine settings** to choose orientation, search depth, variations and overlay preferences. Click a recommended variation to bring its board position into view.
 5. Click **Analyze game** in the Full game analysis section for a post-game summary. Select a move count or critical moment to jump to that position.
 
 If the game URL does not contain a player name, include the correct `username` query parameter. For example, add `?username=YOUR_CHESS_USERNAME` (or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). Or open **Chess.com review account** in the extension and save your own username. This setting stays on your device and can be cleared at any time.
