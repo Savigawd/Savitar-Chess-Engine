@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.3.8" src="https://img.shields.io/badge/version-1.3.8-7C3AED?style=flat-square" />
+  <img alt="Version 1.3.9" src="https://img.shields.io/badge/version-1.3.9-7C3AED?style=flat-square" />
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
   <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
   <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
@@ -24,7 +24,9 @@
   <a href="#connect-with-the-developer">Contact</a>
 </p>
 
-## Preview
+## Studio preview
+
+**Savitar Studio v1.3.9** introduces a handcrafted maple-and-walnut board, a calmer purple color palette, and a focused analysis workspace.
 
 <table>
   <tr>
@@ -32,12 +34,22 @@
     <td align="center"><strong>Dark mode</strong></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="docs/images/practice-light.png" alt="Savitar 1.3.8 light mode, starting from the King's Pawn opening" width="350" /></td>
-    <td align="center" valign="top"><img src="docs/images/practice-dark.png" alt="Savitar 1.3.8 dark mode, starting from the King's Pawn opening" width="350" /></td>
+    <td align="center" valign="top"><a href="docs/images/studio-light.png"><img src="docs/images/studio-light.png" alt="Savitar Studio light mode with the wooden board and expandable engine lines" width="330" /></a></td>
+    <td align="center" valign="top"><a href="docs/images/studio-dark.png"><img src="docs/images/studio-dark.png" alt="Savitar Studio dark mode with the wooden board and expandable engine lines" width="330" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Move-by-move game review</strong></td>
+    <td align="center"><strong>Full game analysis</strong></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><a href="docs/images/studio-game-review.png"><img src="docs/images/studio-game-review.png" alt="Sample completed-game review with a blunder classification, best alternative and position balance" width="330" /></a></td>
+    <td align="center" valign="top"><a href="docs/images/studio-summary.png"><img src="docs/images/studio-summary.png" alt="Sample post-game summary showing accuracy, move classifications and critical moments" width="330" /></a></td>
   </tr>
 </table>
 
-*Screenshots from the independent practice board with the real local Stockfish engine. Evaluation may vary as the engine searches. Switch themes using the sun/moon button next to Practice board; your preference is remembered.*
+*Real local Stockfish output, with independent practice and a synthetic completed-game fixture for review screenshots. Engine scores may vary by search depth. SF Pro Display is selected when installed on the device; a system-font fallback is used otherwise.*
+
+[Download the latest release](https://github.com/Savigawd/Savitar-Chess-Engine/releases/latest)
 
 ## Features
 
@@ -45,7 +57,8 @@
 | --- | --- |
 | **Stockfish 19 analysis** | Local full-strength evaluation, continuous or fixed-depth search, and multiple clickable variations. |
 | **Light and dark themes** | Switch instantly between a light interface and a dark purple interface; the selection is saved locally. |
-| **Visual board analysis** | Evaluation bar, previous-move highlights, best-move arrows, movement animations and board orientation controls. |
+| **Visual board analysis** | Original maple/walnut board, balance-of-power evaluation, move highlights, best-move arrows, quality animations and orientation controls. |
+| **Analysis workspace** | Ranked expandable engine lines, insights, and full-game review in focused tabs. |
 | **Completed-game review** | Navigate verified archived Chess.com games and inspect the position after each half-move. |
 | **Post-game summary** | Accuracy estimates for both sides, Book and move-quality counts, clickable critical moments and best alternatives. |
 | **Opening recognition** | Identify familiar opening lines using the built-in and extended opening database. |

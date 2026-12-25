@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.9 - Studio redesign
+
+- Designed an original warm walnut and maple board, a balance-of-power evaluation panel and move-quality feedback animations.
+- Added tabbed Lines, Insights and Review workspaces with expandable ranked variations.
+- Simplified action colors and prioritized SF Pro Display when locally available, with a system font fallback.
+
 ## 1.3.8 - Themes and branding
 
 - Added a persistent sun/moon theme switch in both the review and independent practice views.

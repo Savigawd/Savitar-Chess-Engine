@@ -1,6 +1,6 @@
 # Savitar Chess Engine - Privacy notice
 
-Applies to version 1.3.8 and the current source repository.
+Applies to version 1.3.9 and the current source repository.
 
 ## Data used
 

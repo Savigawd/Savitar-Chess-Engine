@@ -1,6 +1,6 @@
 {
   "name": "savitar-chess",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "private": true,
   "description": "Chrome side panel for completed-game chess review and independent local practice",
   "license": "GPL-3.0-only",

@@ -4,7 +4,7 @@
 2. Run `npm ci --ignore-scripts`, `npm run setup`, and `npm run verify`. Test an independent practice game and a verified completed game on a clean Chrome profile, including username configuration.
 3. Review the privacy notice and ensure that the release notes and manifest/package versions agree.
 4. Commit the intended changes and push them to the repository. Review the commit history for personal information or secrets before making it public.
-5. Create a GitHub draft release targeting the exact commit with tag `v1.3.8` and title **Savitar Chess Engine v1.3.8**. Attach the source ZIP and copy the release notes from this repository.
+5. Create a GitHub draft release targeting the exact commit with tag `v1.3.9` and title **Savitar Chess Engine v1.3.9**. Attach the source ZIP and copy the release notes from this repository.
 6. Publish the release only after testing it and confirming the intended audience. If the repository is made public, all reachable source history and published releases become publicly available.
 
 For repository branding, set the About description and topics and upload `docs/images/social-preview.png` under repository Settings > General > Social preview.
