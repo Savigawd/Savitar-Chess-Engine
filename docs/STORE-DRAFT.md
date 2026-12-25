@@ -9,7 +9,7 @@ Savitar Chess Engine
 Local Stockfish 19 analysis for completed chess game review and independent practice.
 
 ## Detailed description
-Savitar is an independent chess-study side panel. Review verified completed Chess.com games, explore Stockfish variations, identify openings and review critical moments, or use the independent practice board. Post-game scores and move classifications are estimates, not official Chess.com ratings. Optional coaching can connect to a local Ollama model.
+Savitar is an independent chess-study side panel. Review verified completed Chess.com games, explore Stockfish variations, identify openings and review critical moments, or use the independent practice board. Post-game scores and move classifications are estimates, not official Chess.com ratings. Optional coaching can connect to a local Ollama model. Independent practice also supports optional microphone recognition or typed chess commands. Speech recognition may use the browser’s online speech service; Savitar does not store audio.
 
 ## Single purpose
 Chess study through completed-game analysis and independent local practice.

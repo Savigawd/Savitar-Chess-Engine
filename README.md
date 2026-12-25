@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.3.9" src="https://img.shields.io/badge/version-1.3.9-7C3AED?style=flat-square" />
+  <img alt="Version 1.4.0" src="https://img.shields.io/badge/version-1.4.0-7C3AED?style=flat-square" />
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square" />
   <img alt="Stockfish 19" src="https://img.shields.io/badge/Stockfish-19-B52638?style=flat-square" />
   <img alt="Local engine" src="https://img.shields.io/badge/engine-local-222222?style=flat-square" />
@@ -23,6 +23,18 @@
   <a href="#usage">Usage</a> &nbsp;·&nbsp;
   <a href="#connect-with-the-developer">Contact</a>
 </p>
+
+## New in v1.4.0
+
+<table>
+  <tr><td align="center"><strong>Voice moves</strong></td><td align="center"><strong>Creator and support</strong></td></tr>
+  <tr>
+    <td valign="top"><img src="docs/images/voice-moves.png" alt="Practice-board voice and typed commands with a legal move played" width="366" /></td>
+    <td valign="top"><img src="docs/images/creator-support.png" alt="Savigawd.com and Support on Patreon links" width="366" /></td>
+  </tr>
+</table>
+
+The practice board accepts spoken or typed moves; live games use Chess.com's own voice-control feature. The microphone is optional and the voice image shows a typed command for reproducibility.
 
 ## Studio preview
 
@@ -64,6 +76,7 @@
 | **Opening recognition** | Identify familiar opening lines using the built-in and extended opening database. |
 | **Threat detection** | Highlight potential static tactical patterns, including hanging pieces, pins and forks. |
 | **Savitar coach** | Engine-based observations and optional explanations from a local Ollama model. |
+| **Voice moves** | Opt-in microphone or typed chess commands on the independent practice board; link to Chess.com native voice control for live games. |
 | **Independent practice** | Play either side, undo moves, explore variations and replay an engine-recommended move without leaving the side panel. |
 
 ## Installation
@@ -119,6 +132,12 @@ The setup script restores pinned chess.js and Stockfish files into `extension/`.
 
 If the game URL does not contain a player name, include the correct `username` query parameter. For example, add `?username=YOUR_CHESS_USERNAME` (or `&username=YOUR_CHESS_USERNAME` when other query parameters exist). Or open **Chess.com review account** in the extension and save your own username. This setting stays on your device and can be cleared at any time.
 
+### Voice moves
+
+Open **Practice board** and select **Start mic** to use English speech recognition, or type commands directly. For example: "knight to f3", "e2 to e4", "knight takes c4", "castle kingside", and "e8 promote to knight". Only uniquely identified legal moves are played. Stop the microphone whenever you like; it also stops on mode or tab switches. Chrome may use its online speech service, so microphone use can require internet access and permission. Savitar does not store recordings. Typed commands work offline.
+
+For live and daily games, use [Chess.com’s native voice control](https://support.chess.com/en/articles/12872404-how-do-i-make-moves-using-my-voice). Enable the feature in Chess.com’s Board settings, then hold Space and speak your own move. Savitar does not inject moves or provide live engine analysis.
+
 ### Practice independently
 
 Click **Practice board** in the side-panel header. Move pieces on the local board, inspect Stockfish variations, undo moves or start a new practice game. **Back to review** returns to the game-review screen.
@@ -166,10 +185,5 @@ Savitar's original code and original chess-piece SVGs are licensed under [GPL-3.
 
 ## Connect with the developer
 
-<p align="center">
-  <a href="https://discord.com/users/271775674690174976"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-  <a href="https://www.instagram.com/Savigawd/"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
-  <a href="https://github.com/Savigawd"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
-</p>
-
-<p align="center"><strong>SAVITAR</strong> · Built for chess study.</p>
+- [Savigawd.com](https://savigawd.com/)
+- [Support Savitar on Patreon](https://www.patreon.com/cw/Savigawd)

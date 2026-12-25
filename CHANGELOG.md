@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - Voice moves and creator support
+
+- Added optional microphone recognition and typed commands on the independent practice board, with unique legal-move matching and explicit promotion.
+- Added an official Chess.com voice-control guide for live play. Savitar does not send moves to external games.
+- Replaced social icons with Savigawd.com and a Support on Patreon action.
+
 ## 1.3.9 - Studio redesign
 
 - Designed an original warm walnut and maple board, a balance-of-power evaluation panel and move-quality feedback animations.

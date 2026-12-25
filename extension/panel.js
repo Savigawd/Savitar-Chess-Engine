@@ -5,6 +5,8 @@ import { scanThreats, buildCoachSummary } from './tactics.js';
 import { ReviewRunner } from './review.js';
 import { localModels, explainLocally } from './coach.js';
 import { renderSummary } from './summary.js';
+import { resolveVoiceMove } from './voice.js';
+import { createVoiceInput } from './voice-input.js';
 
 const $ = id => document.getElementById(id);
 let practice = location.pathname.endsWith('/practice.html');
@@ -171,7 +173,7 @@ function renderLines() {
         button.textContent=(side==='w'?num+'. ':i===0?num+'... ':'')+move.san;
         button.title='Explore '+button.textContent;button.classList.toggle('first-move',i===0);
 
-        button.onclick=()=>{const animate=(variantFen||baseFen)===move.before;clearAi();variantFen=position;variantLast=move;selected=null;renderBoard(position,animate);requestAnalysis(position);classify(move);revealBoard(true);};
+        button.onclick=()=>{if(voiceInput.active)voiceInput.stop('Microphone off while exploring a variation.');const animate=(variantFen||baseFen)===move.before;clearAi();variantFen=position;variantLast=move;selected=null;renderBoard(position,animate);requestAnalysis(position);classify(move);revealBoard(true);};
         if(i===0){firstButton=button;button.classList.add('line-main');}
         else {if(i>=6)button.classList.add('extra-move');moves.append(button);}
       }
@@ -275,6 +277,7 @@ function classify(last) {
   };worker.onerror=()=>{if(token===gradeEpoch){if(inBook)renderGrade();else $('grade').textContent='Classification engine unavailable.';worker.terminate();gradeWorker=null;}};worker.postMessage('uci');
 }
 function showPosition(fen, last) {
+  if(voiceInput.active&&!applyingVoice)voiceInput.stop('Board changed. Start the microphone again.');
   const animate=(variantFen||baseFen)===last?.before;clearAi();baseFen=fen;baseLast=last||null;variantFen=null;variantLast=null;selected=null;$('session').hidden=false;renderBoard(fen,animate);requestAnalysis(fen);classify(last);
 }
 function showPly(value,reveal=false) {
@@ -401,7 +404,33 @@ for(const id of deskTabs){
     if(event.key==='ArrowRight')target=visible[(index+1)%visible.length];else if(event.key==='ArrowLeft')target=visible[(index+visible.length-1)%visible.length];
     else if(event.key==='Home')target=visible[0];else if(event.key==='End')target=visible.at(-1);else return;event.preventDefault();selectDesk(target,true);};
 }
+// Voice input is bound only to the independent local game, never to a Chess.com tab.
+let applyingVoice=false;
+const canVoice=()=>practice&&!variantFen&&!$('session').hidden;
+function applyVoice(spoken){
+  if(!canVoice()){$('voiceStatus').textContent='Return to the practice position to play a move.';return;}
+  const result=resolveVoiceMove(game,spoken);
+  if(!result.ok){$('voiceStatus').textContent='Heard: '+spoken+' — '+result.message;return;}
+  const {from,to,promotion}=result.move;
+  try{
+    const m=game.move({from,to,...(promotion?{promotion}:{})});
+    applyingVoice=true;try{showPosition(game.fen(),m);}finally{applyingVoice=false;}
+    $('voiceStatus').textContent='Heard: '+spoken+' · Played '+m.san;
+  }catch{$('voiceStatus').textContent='Move was not played. Try again.';}
+}
+const voiceInput=createVoiceInput({
+  button:$('voiceMic'),label:$('voiceMicLabel'),status:$('voiceStatus'),
+  canListen:canVoice,positionKey:()=>game.fen(),apply:applyVoice
+});
+$('voiceForm').onsubmit=event=>{
+  event.preventDefault();
+  if(voiceInput.active)voiceInput.stop();
+  const input=$('voiceCommand');if(!input.value.trim())return;
+  applyVoice(input.value.trim());input.value='';
+};
+
 function switchMode(next){
+  if(voiceInput.active)voiceInput.stop();
   if(practice)practiceOrientation=orientationMode;else reviewOrientation=orientationMode;
   modeToken++;busy=false;
   lock(next?'Opening local practice board.':'Open a completed Chess.com game.');
@@ -411,7 +440,8 @@ function switchMode(next){
   boardOrientation=orientationMode==='black'?'black':'white';
   $('orientation').value=orientationMode;
   for(const id of ['reviewBox','accuracyLabel','whiteAccuracy','blackAccuracy','autoOrientation','reviewControls','reviewAccount'])$(id).hidden=practice;
-  for(const id of ['practiceControls','promotionLabel'])$(id).hidden=!practice;
+  for(const id of ['practiceControls','promotionLabel','voicePractice'])$(id).hidden=!practice;
+  $('voiceLiveGuide').hidden=practice;
   $('tabReview').hidden=practice;selectDesk('tabLines');
   $('practiceLinkText').textContent=practice?'Back to review':'Practice board';
   $('practiceLink').setAttribute('aria-pressed',String(practice));
@@ -441,9 +471,10 @@ $('reviewAccountForm').onsubmit=event=>{
 $('practiceLink').onclick=()=>{switchMode(!practice);if(practice)revealBoard();};
 setInterval(()=>{if(!practice)sync();},500);
 // Immediately close review on navigation or tab switch. Practice is disconnected.
-chrome.tabs.onActivated.addListener(()=>{if(practice)return;if(baseFen){lock('Changing tabs.');activeKey='';}sync();});
+chrome.tabs.onActivated.addListener(()=>{if(voiceInput.active)voiceInput.stop();if(practice)return;if(baseFen){lock('Changing tabs.');activeKey='';}sync();});
 chrome.tabs.onUpdated.addListener((id,change)=>{if(!practice&&change.url)sync();});
 switchMode(practice);
 book.loadExtended().then(count=>{if(count&&baseFen){gradeCache.clear();updateOpening(variantFen||baseFen);classify(lastShown());}}).catch(()=>{}).finally(()=>{extendedLoading=false;});
-addEventListener('pagehide',()=>{terminateEngine();stopGrade();cancelReview();clearAi();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&voiceInput.active)voiceInput.stop();});
+addEventListener('pagehide',()=>{voiceInput.stop();terminateEngine();stopGrade();cancelReview();clearAi();});
 
